@@ -1,0 +1,5 @@
+﻿# Ignore local secrets
+.env
+
+node_modules/
+*.log

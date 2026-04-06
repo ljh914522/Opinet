@@ -1,0 +1,84 @@
+﻿<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>경로별 최저가 주유소</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>출발지/도착지 기반 최저가 주유소</h1>
+      <div class="card">
+        <div class="form-grid">
+          <div class="input-wrap">
+            <input id="from" placeholder="출발지 선택" value="경주역" readonly />
+          </div>
+          <div class="input-wrap">
+            <input id="to" placeholder="도착지 선택" value="군산시청" readonly />
+          </div>
+          <button id="searchBtn">검색</button>
+        </div>
+
+        <div class="favorite-section">
+          <div class="favorite-head"><strong>즐겨찾기 주소</strong></div>
+          <div id="favoriteGrid" class="favorite-grid"></div>
+        </div>
+
+        <div class="via-section">
+          <div class="via-head">
+            <strong>선택 경유지</strong>
+            <button id="clearViaBtn" type="button" class="plain-btn">경유지 초기화</button>
+          </div>
+          <div id="viaList" class="via-list"></div>
+          <div class="via-help">출발지/도착지 반경 20km 주유소 리스트에서 "경유지 추가"를 누르면 경로에 반영됩니다.</div>
+        </div>
+
+        <div id="nationwideRef" class="ref-card"></div>
+        <div id="meta" class="meta"></div>
+        <div id="error" class="error"></div>
+        <div id="map"></div>
+
+        <div id="list" class="list"></div>
+
+        <div class="nearby-grid">
+          <div>
+            <h3 class="nearby-title">출발지 반경 20km</h3>
+            <div id="fromNearbyList" class="list"></div>
+          </div>
+          <div>
+            <h3 class="nearby-title">도착지 반경 20km</h3>
+            <div id="toNearbyList" class="list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="addrModal" class="addr-modal" hidden>
+      <div class="addr-modal-backdrop" id="addrModalBackdrop"></div>
+      <div class="addr-modal-panel" role="dialog" aria-modal="true" aria-labelledby="addrModalTitle">
+        <div class="addr-modal-head">
+          <h2 id="addrModalTitle">주소 검색</h2>
+          <button id="addrModalClose" class="plain-btn" type="button">닫기</button>
+        </div>
+        <div class="addr-modal-body">
+          <input id="addrQuery" class="addr-query" placeholder="전국 주소/장소명을 입력하세요" />
+          <div id="addrResults" class="addr-results"></div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
