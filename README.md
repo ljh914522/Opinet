@@ -1,67 +1,47 @@
 ﻿# Opinet 경로별 최저가(휘발유) 조회
 
 출발지/도착지를 입력하면:
-- 경로 지도를 표시하고
-- 경로 주변 최저가 주유소 리스트를 보여주며
-- 리스트 클릭 시 지도에서 해당 주유소 위치를 강조합니다.
+- 경로 지도 표시
+- 경로 주변/출발지20km/도착지20km 주유소 표시
+- 리스트 클릭 시 지도 위치 강조
+- 즐겨찾기(집/사무실/공장/숙소) 주소 저장 및 적용
+- 선택 경유지 반영
 
 추가 기능:
-- 고속도로 경로로 판정되면 휴게소 주유소만 표시
-- 고속도로는 출발지→도착지 방향으로 갈 수 있는 편도 휴게소만 표시
-- 상단에 전국 최저가(휘발유) 주유소/가격 참조 표시
-- 출발지/도착지 각각 반경 20km 내 주유소 리스트 표시
-- 출발지/도착지 입력칸 클릭 시 전국 주소 검색창(모달) 표시
+- 고속도로 경로로 판정되면 휴게소 주유소 우선
+- 상단 전국 최저가 참조 표시
 - PostgreSQL 설정 시 검색 결과 자동 저장
 
 ## 1) 준비
 
-1. Opinet에서 API 인증키 발급
-2. Node.js 18+ 설치
-3. (선택) PostgreSQL 설치
+1. Opinet API 키 발급
+2. Node.js 18+
+3. (선택) PostgreSQL
 
 ## 2) .env 설정
 
-`.env.example`을 참고해 `.env` 작성:
+`.env.example` 참고:
 
 ```dotenv
-OPINET_API_KEY=여기에_인증키
-
-# 선택: PostgreSQL
-PGHOST=localhost
-PGPORT=5432
-PGDATABASE=opinet
-PGUSER=postgres
-PGPASSWORD=postgres
-PGSSL=false
+OPINET_API_KEY=your_key_1
+OPINET_API_KEYS=your_key_2
 ```
 
-## 3) 의존성 설치
+## 3) 설치
 
 ```bash
 npm install
 ```
 
-## 4) PostgreSQL 스키마
-
-앱 시작 시 자동 생성됩니다 (`sql/postgres_schema.sql`).
-
-직접 적용하려면:
+## 4) 실행
 
 ```bash
-psql -h localhost -U postgres -d opinet -f sql/postgres_schema.sql
+npm start
 ```
 
-## 5) 실행
+- UI: `http://localhost:3000`
+- 헬스체크: `http://localhost:3000/api/health`
 
-```powershell
-node src/server.mjs
-```
-또는
-```powershell
-npm.cmd start
-```
+## 5) PostgreSQL (선택)
 
-브라우저: http://localhost:3000
-
-헬스체크:
-- `/api/health` 에서 DB 활성화 여부 확인 (`db.enabled`).
+앱 시작 시 `sql/postgres_schema.sql` 기반으로 자동 생성 시도.

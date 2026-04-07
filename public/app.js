@@ -84,6 +84,9 @@ const toNearbyMarkers = new Map();
 const viaMarkers = new Map();
 const selectedViaPoints = [];
 let currentRestAreaOnly = false;
+let routeListExpanded = false;
+const ROUTE_REQUEST_TIMEOUT_MS = 130000;
+const ROUTE_META_TIMEOUT_TEXT = "조회 중... (최대 120초)";
 
 function clearLayers() {
   if (routeLayer) map.removeLayer(routeLayer);
@@ -193,23 +196,52 @@ function renderRouteList(stations) {
     return;
   }
 
-  stations.forEach((s, idx) => {
+  const total = stations.length;
+  const visibleStations = routeListExpanded ? stations : stations.slice(0, 5);
+
+  visibleStations.forEach((s, idx) => {
+    const rank = idx + 1;
     const item = document.createElement("div");
     item.className = "item";
     item.innerHTML = `
       <div class="row">
-        <strong>${String(idx + 1).padStart(2, "0")}. ${s.name}</strong>
+        <strong>${String(rank).padStart(2, "0")}. ${s.name}</strong>
         <span class="price">${s.price.toLocaleString()}원</span>
       </div>
       <div class="addr">${s.address}</div>
       <div class="meta">경로와 거리 ${s.distanceToRouteKm}km</div>
+      <div class="item-actions">
+        <button type="button" class="inline-btn" data-key="${s.key}">경유지 추가</button>
+      </div>
     `;
     item.addEventListener("click", () => {
       const marker = routeStationMarkers.get(s.key);
       focusStationMarker(marker, s.lat, s.lon);
     });
+
+    const addBtn = item.querySelector(".inline-btn");
+    addBtn?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      await addViaPoint(s);
+    });
+
     listEl.appendChild(item);
   });
+
+  if (total > 5) {
+    const toggleWrap = document.createElement("div");
+    toggleWrap.className = "item-actions";
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "inline-btn";
+    toggleBtn.textContent = routeListExpanded ? "접기" : `더보기 (${total - 5}개)`;
+    toggleBtn.addEventListener("click", () => {
+      routeListExpanded = !routeListExpanded;
+      renderRouteList(stations);
+    });
+    toggleWrap.appendChild(toggleBtn);
+    listEl.appendChild(toggleWrap);
+  }
 }
 
 function renderNearbyList(el, stations, markerMap, originLabel) {
@@ -464,11 +496,11 @@ async function search() {
   if (!from || !to) return;
 
   errorEl.textContent = "";
-  metaEl.textContent = "조회 중... (최대 45초)";
+  metaEl.textContent = ROUTE_META_TIMEOUT_TEXT;
   searchBtn.disabled = true;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 50000);
+  const timer = setTimeout(() => controller.abort(), ROUTE_REQUEST_TIMEOUT_MS);
 
   try {
     const params = new URLSearchParams({ from, to });
@@ -507,12 +539,13 @@ async function search() {
 
     renderNationwideRef(data.nationwideLowest);
     renderMap(data);
+    routeListExpanded = false;
     renderRouteList(data.stations);
     renderNearbyList(fromNearbyListEl, data.nearby?.fromStations || [], fromNearbyMarkers, "출발지");
     renderNearbyList(toNearbyListEl, data.nearby?.toStations || [], toNearbyMarkers, "도착지");
   } catch (err) {
     errorEl.textContent = err.name === "AbortError"
-      ? "요청 시간이 초과되었습니다. 잠시 후 다시 시도해주세요."
+      ? "요청 시간이 초과되었습니다(최대 120초). 잠시 후 다시 시도해주세요."
       : err.message;
     metaEl.textContent = "";
   } finally {
@@ -543,7 +576,12 @@ searchBtn.addEventListener("click", search);
 
 renderFavorites();
 renderViaList();
-search();
+
+
+
+
+
+
 
 
 

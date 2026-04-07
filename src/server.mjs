@@ -24,12 +24,12 @@ const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
 };
+const ROUTE_TIMEOUT_MS = Math.max(30000, Number(process.env.ROUTE_TIMEOUT_MS || 120000));
 
 function sendJson(res, status, payload) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(payload));
 }
-
 async function serveStatic(req, res) {
   const url = new URL(req.url, "http://localhost");
   const reqPath = url.pathname === "/" ? "/index.html" : url.pathname;
@@ -60,20 +60,25 @@ function withTimeout(promise, ms) {
   ]);
 }
 
-async function handleAddressSearch(req, res) {
-  const url = new URL(req.url, "http://localhost");
-  const q = (url.searchParams.get("q") || "").trim();
-  if (q.length < 2) {
-    sendJson(res, 200, { items: [] });
-    return;
+function splitKeys(raw) {
+  return String(raw || "")
+    .split(/[;,\n\s]+/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
+function resolveOpinetKeys() {
+  const primaryKeys = splitKeys(process.env.OPINET_API_KEY || "");
+  const listKeys = splitKeys(process.env.OPINET_API_KEYS || "");
+
+  const numbered = [];
+  const portalNumbered = [];
+  for (let i = 1; i <= 9; i += 1) {
+    numbered.push(...splitKeys(process.env[`OPINET_API_KEY_${i}`] || ""));
+    portalNumbered.push(...splitKeys(process.env[`OPINET_PORTAL_${i}_API_KEY`] || ""));
   }
 
-  try {
-    const items = await searchAddresses(q, 10);
-    sendJson(res, 200, { items });
-  } catch (err) {
-    sendJson(res, 500, { error: err.message || "주소 검색 실패" });
-  }
+  return [...new Set([...primaryKeys, ...listKeys, ...numbered, ...portalNumbered])];
 }
 
 function parseOptionalCoord(url, prefix) {
@@ -108,23 +113,20 @@ function parseViaPoints(url) {
   return points;
 }
 
-function splitKeys(raw) {
-  return String(raw || "")
-    .split(/[;,\n\s]+/)
-    .map((v) => v.trim())
-    .filter(Boolean);
-}
-
-function resolveOpinetKeys() {
-  const primaryKeys = splitKeys(process.env.OPINET_API_KEY || "");
-  const listKeys = splitKeys(process.env.OPINET_API_KEYS || "");
-
-  const numbered = [];
-  for (let i = 2; i <= 9; i += 1) {
-    numbered.push(...splitKeys(process.env[`OPINET_API_KEY_${i}`] || ""));
+async function handleAddressSearch(req, res) {
+  const url = new URL(req.url, "http://localhost");
+  const q = (url.searchParams.get("q") || "").trim();
+  if (q.length < 2) {
+    sendJson(res, 200, { items: [] });
+    return;
   }
 
-  return [...new Set([...primaryKeys, ...listKeys, ...numbered])];
+  try {
+    const items = await searchAddresses(q, 10);
+    sendJson(res, 200, { items });
+  } catch (err) {
+    sendJson(res, 500, { error: err.message || "주소 검색 실패" });
+  }
 }
 async function handleRouteFuel(req, res) {
   const started = Date.now();
@@ -139,7 +141,7 @@ async function handleRouteFuel(req, res) {
 
   const apiKeys = resolveOpinetKeys();
   if (!apiKeys.length) {
-    sendJson(res, 500, { error: "OPINET_API_KEY 또는 OPINET_API_KEYS가 설정되지 않았습니다." });
+    sendJson(res, 500, { error: "OPINET_API_KEY/OPINET_API_KEYS 또는 OPINET_PORTAL_n_API_KEY가 설정되지 않았습니다." });
     return;
   }
 
@@ -204,6 +206,7 @@ async function handleRouteFuel(req, res) {
             durationS: route.durationS,
             geometry: route.geometry,
             isHighway: route.isHighway,
+            viaPoints: route.viaPoints || [],
           },
           stations: fuelResult.stations,
           nearby: {
@@ -219,7 +222,7 @@ async function handleRouteFuel(req, res) {
           elapsedMs: Date.now() - started,
         };
       })(),
-      45000
+      ROUTE_TIMEOUT_MS
     );
 
     try {
@@ -288,6 +291,16 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+
+
+
+
+
+
+
+
+
+
 
 
 

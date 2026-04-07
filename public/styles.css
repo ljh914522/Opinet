@@ -417,3 +417,85 @@ button:hover { background: var(--accent-strong); }
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+
+
+.floating-top-right {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  left: auto;
+  transform: none;
+  z-index: 900;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.floating-window {
+  width: 340px;
+  max-height: calc(100vh - 28px);
+  overflow: auto;
+  background: rgba(255, 254, 252, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  padding: 10px;
+}
+
+.floating-window .favorite-grid {
+  grid-template-columns: 1fr;
+}
+
+.floating-window .favorite-addr {
+  min-height: 22px;
+}
+
+.floating-window .via-list {
+  max-height: 180px;
+  overflow: auto;
+}
+
+.floating-window .plain-btn {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 1500px) {
+  .floating-window {
+    width: 300px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .floating-top-right {
+    position: static;
+    transform: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: 10px 16px 0;
+  }
+
+  .floating-window {
+    width: 100%;
+    max-height: none;
+  }
+}
+
+@media (min-width: 1201px) {
+  .container {
+    --floating-space: 380px;
+    width: min(1500px, calc(100vw - var(--floating-space) - 32px));
+    max-width: none;
+    margin: 24px 0;
+    padding: 0 16px;
+    position: relative;
+    left: calc((100vw - var(--floating-space)) / 2);
+    transform: translateX(-50%);
+  }
+
+  #map {
+    height: 500px;
+  }
+}
+
