@@ -1,4 +1,9 @@
-﻿import fs from "node:fs/promises";
+﻿/**
+ * File: src/route_fuel_finder.mjs
+ * Purpose: Project core logic with inline documentation.
+ */
+
+import fs from "node:fs/promises";
 import path from "node:path";
 import { OpinetClient } from "./opinet_client.mjs";
 
@@ -9,6 +14,9 @@ class Point {
   }
 }
 
+/**
+ * haversineKm: internal helper.
+ */
 function haversineKm(a, b) {
   const r = 6371;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;
@@ -22,6 +30,9 @@ function haversineKm(a, b) {
   return 2 * r * Math.asin(Math.sqrt(h));
 }
 
+/**
+ * interpolatePoints: internal helper.
+ */
 function interpolatePoints(routePoints, stepKm) {
   if (routePoints.length < 2) return routePoints;
 
@@ -47,6 +58,9 @@ function interpolatePoints(routePoints, stepKm) {
   return sampled;
 }
 
+/**
+ * parsePrice: internal helper.
+ */
 function parsePrice(raw) {
   const s = String(raw ?? "").replaceAll(",", "").trim();
   if (!s || s === "-" || s === "0") return Number.MAX_SAFE_INTEGER;
@@ -55,10 +69,16 @@ function parsePrice(raw) {
   return Math.round(n);
 }
 
+/**
+ * stationKey: internal helper.
+ */
 function stationKey(st) {
   return st.UNI_ID || st.GSID || `${st.OS_NM ?? ""}|${st.VAN_ADR ?? ""}`;
 }
 
+/**
+ * nearestRouteDistanceKm: internal helper.
+ */
 function nearestRouteDistanceKm(stLat, stLon, sampled) {
   const p = new Point(stLat, stLon);
   let best = Number.POSITIVE_INFINITY;
@@ -69,6 +89,9 @@ function nearestRouteDistanceKm(stLat, stLon, sampled) {
   return best;
 }
 
+/**
+ * parseArgs: internal helper.
+ */
 function parseArgs(argv) {
   const args = {
     routes: "config/routes.json",
@@ -110,6 +133,9 @@ function parseArgs(argv) {
   return args;
 }
 
+/**
+ * printHelp: internal helper.
+ */
 function printHelp() {
   console.log(`Usage:
   node src/route_fuel_finder.mjs [options]
@@ -124,6 +150,9 @@ Options:
   -h, --help                Show help`);
 }
 
+/**
+ * loadDotEnv: internal async helper.
+ */
 async function loadDotEnv(envPath = ".env") {
   const absPath = path.resolve(envPath);
   let raw = "";
@@ -156,6 +185,9 @@ async function loadDotEnv(envPath = ".env") {
   }
 }
 
+/**
+ * findCheapestOnRoute: internal async helper.
+ */
 async function findCheapestOnRoute(client, routePoints, radiusM, sampleStepKm, topN) {
   const sampled = interpolatePoints(routePoints, sampleStepKm);
   const stations = new Map();
@@ -206,6 +238,9 @@ async function findCheapestOnRoute(client, routePoints, radiusM, sampleStepKm, t
     .slice(0, topN);
 }
 
+/**
+ * main: internal async helper.
+ */
 async function main() {
   const args = parseArgs(process.argv);
   if (args.help) {
@@ -265,4 +300,6 @@ main().catch((err) => {
   console.error(`ERROR: ${err.message}`);
   process.exit(1);
 });
+
+
 

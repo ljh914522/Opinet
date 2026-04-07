@@ -1,4 +1,9 @@
-﻿export class OpinetClient {
+﻿/**
+ * File: src/opinet_client.mjs
+ * Purpose: Project core logic with inline documentation.
+ */
+
+export class OpinetClient {
   static BASE_URL = "https://www.opinet.co.kr/api";
 
   constructor(apiKey, timeoutMs = 15000) {
@@ -80,3 +85,4 @@
     return [];
   }
 }
+

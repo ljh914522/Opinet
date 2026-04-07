@@ -1,4 +1,9 @@
-﻿import proj4 from "proj4";
+﻿/**
+ * File: src/lib/route_fuel_service.mjs
+ * Purpose: Project core logic with inline documentation.
+ */
+
+import proj4 from "proj4";
 import { OpinetClient } from "../opinet_client.mjs";
 
 const WGS84 = "EPSG:4326";
@@ -11,6 +16,9 @@ class Point {
   }
 }
 
+/**
+ * haversineKm: internal helper.
+ */
 function haversineKm(a, b) {
   const r = 6371;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;
@@ -24,6 +32,9 @@ function haversineKm(a, b) {
   return 2 * r * Math.asin(Math.sqrt(h));
 }
 
+/**
+ * interpolatePoints: internal helper.
+ */
 function interpolatePoints(routePoints, stepKm) {
   if (routePoints.length < 2) return routePoints;
 
@@ -49,6 +60,9 @@ function interpolatePoints(routePoints, stepKm) {
   return sampled;
 }
 
+/**
+ * parsePrice: internal helper.
+ */
 function parsePrice(raw) {
   const s = String(raw ?? "").replaceAll(",", "").trim();
   if (!s || s === "-" || s === "0") return Number.MAX_SAFE_INTEGER;
@@ -57,19 +71,31 @@ function parsePrice(raw) {
   return Math.round(n);
 }
 
+/**
+ * stationKey: internal helper.
+ */
 function stationKey(st) {
   return st.UNI_ID || st.GSID || `${st.OS_NM ?? ""}|${st.VAN_ADR ?? ""}`;
 }
 
+/**
+ * stationId: internal helper.
+ */
 function stationId(st) {
   return st.UNI_ID || st.GSID || null;
 }
 
+/**
+ * wgsToTm128: internal helper.
+ */
 function wgsToTm128(lon, lat) {
   const [x, y] = proj4(WGS84, TM128, [lon, lat]);
   return { x, y };
 }
 
+/**
+ * normalizeStationCoords: internal helper.
+ */
 function normalizeStationCoords(rawX, rawY, fallbackLon, fallbackLat) {
   const x = Number(rawX || 0);
   const y = Number(rawY || 0);
@@ -98,6 +124,9 @@ function normalizeStationCoords(rawX, rawY, fallbackLon, fallbackLat) {
   return { lon: 0, lat: 0 };
 }
 
+/**
+ * pickGasolinePrice: internal helper.
+ */
 function pickGasolinePrice(primary, detail) {
   const candidates = [primary?.PRICE, primary?.B027, detail?.PRICE, detail?.B027, detail?.b027];
   let best = Number.MAX_SAFE_INTEGER;
@@ -108,6 +137,9 @@ function pickGasolinePrice(primary, detail) {
   return best;
 }
 
+/**
+ * nearestRouteDistanceKm: internal helper.
+ */
 function nearestRouteDistanceKm(stLat, stLon, sampled) {
   const p = new Point(stLat, stLon);
   let best = Number.POSITIVE_INFINITY;
@@ -118,6 +150,9 @@ function nearestRouteDistanceKm(stLat, stLon, sampled) {
   return best;
 }
 
+/**
+ * toLocalMeters: internal helper.
+ */
 function toLocalMeters(lat, lon, refLat) {
   const latRad = (refLat * Math.PI) / 180;
   return {
@@ -126,6 +161,9 @@ function toLocalMeters(lat, lon, refLat) {
   };
 }
 
+/**
+ * nearestSegmentAnalysis: internal helper.
+ */
 function nearestSegmentAnalysis(stLat, stLon, routePoints) {
   if (!routePoints || routePoints.length < 2) {
     return { cross: 0, perpKm: Number.POSITIVE_INFINITY };
@@ -165,12 +203,18 @@ function nearestSegmentAnalysis(stLat, stLon, routePoints) {
   return { cross: bestCross, perpKm: bestPerpM / 1000 };
 }
 
+/**
+ * isReachableInDirectionOnHighway: internal helper.
+ */
 function isReachableInDirectionOnHighway(station, routePoints) {
   const analysis = nearestSegmentAnalysis(station.lat, station.lon, routePoints);
   if (analysis.perpKm <= 0.05) return true;
   return analysis.cross <= 0;
 }
 
+/**
+ * detectHighwayRoute: internal helper.
+ */
 function detectHighwayRoute(routeJson) {
   const patterns = [/고속도로/i, /expressway/i, /hwy/i, /interstate/i];
   for (const leg of routeJson?.routes?.[0]?.legs || []) {
@@ -182,6 +226,9 @@ function detectHighwayRoute(routeJson) {
   return false;
 }
 
+/**
+ * isRestAreaStation: internal helper.
+ */
 function isRestAreaStation(st) {
   const text = `${st?.name || ""} ${st?.address || ""} ${st?.brand || ""}`;
   if (/휴게소/.test(text)) return true;
@@ -190,15 +237,24 @@ function isRestAreaStation(st) {
   return false;
 }
 
+/**
+ * normalizeApiKeys: internal helper.
+ */
 function normalizeApiKeys(apiKeys) {
   const raw = Array.isArray(apiKeys) ? apiKeys : [apiKeys];
   return [...new Set(raw.map((k) => String(k || "").trim()).filter(Boolean))];
 }
 
+/**
+ * createOpinetClients: internal helper.
+ */
 function createOpinetClients(apiKeys, timeoutMs = 8000) {
   return normalizeApiKeys(apiKeys).map((k) => new OpinetClient(k, timeoutMs));
 }
 
+/**
+ * withClientFallback: internal async helper.
+ */
 async function withClientFallback(clients, worker) {
   let lastErr = null;
   for (const client of clients) {
@@ -213,6 +269,9 @@ async function withClientFallback(clients, worker) {
   throw new Error("사용 가능한 OPINET API 키가 없습니다.");
 }
 
+/**
+ * detailByIdBestEffort: internal async helper.
+ */
 async function detailByIdBestEffort(clients, stationId) {
   try {
     return await withClientFallback(clients, (client) => client.detailById(stationId));
@@ -222,6 +281,9 @@ async function detailByIdBestEffort(clients, stationId) {
 }
 
 
+/**
+ * aroundAllBestEffort: internal async helper.
+ */
 async function aroundAllBestEffort(clients, point, radiusM = 3000) {
   const tm = wgsToTm128(point.lon, point.lat);
   const variants = [
@@ -259,6 +321,9 @@ async function aroundAllBestEffort(clients, point, radiusM = 3000) {
   return best;
 }
 
+/**
+ * fetchJsonWithTimeout: internal async helper.
+ */
 async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 10000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -276,6 +341,9 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 10000) {
   }
 }
 
+/**
+ * parallelMap: internal async helper.
+ */
 async function parallelMap(items, concurrency, worker) {
   const results = [];
   let index = 0;
@@ -295,6 +363,9 @@ async function parallelMap(items, concurrency, worker) {
   return results;
 }
 
+/**
+ * geocodePlace: exported async routine.
+ */
 export async function geocodePlace(query) {
   const params = new URLSearchParams({ q: query, format: "jsonv2", limit: "1" });
   const data = await fetchJsonWithTimeout(
@@ -319,6 +390,9 @@ export async function geocodePlace(query) {
   };
 }
 
+/**
+ * searchAddresses: exported async routine.
+ */
 export async function searchAddresses(query, limit = 5) {
   const q = String(query || "").trim();
   if (q.length < 2) return [];
@@ -351,6 +425,9 @@ export async function searchAddresses(query, limit = 5) {
   }));
 }
 
+/**
+ * fetchRoute: exported async routine.
+ */
 export async function fetchRoute(fromPoint, toPoint, viaPoints = []) {
   const waypoints = Array.isArray(viaPoints) ? viaPoints : [];
   const coordPoints = [fromPoint, ...waypoints, toPoint];
@@ -385,6 +462,9 @@ export async function fetchRoute(fromPoint, toPoint, viaPoints = []) {
   };
 }
 
+/**
+ * getNationwideLowestReference: exported async routine.
+ */
 export async function getNationwideLowestReference(apiKeys) {
   const clients = createOpinetClients(apiKeys, 8000);
   if (!clients.length) return null;
@@ -415,6 +495,9 @@ export async function getNationwideLowestReference(apiKeys) {
   return best || null;
 }
 
+/**
+ * findCheapestStationsAlongRoute: exported async routine.
+ */
 export async function findCheapestStationsAlongRoute({
   apiKeys,
   apiKey,
@@ -556,6 +639,9 @@ export async function findCheapestStationsAlongRoute({
   };
 }
 
+/**
+ * findNearbyStationsAroundPoint: exported async routine.
+ */
 export async function findNearbyStationsAroundPoint({
   apiKeys,
   apiKey,
@@ -631,6 +717,8 @@ export async function findNearbyStationsAroundPoint({
     })
     .slice(0, topN);
 }
+
+
 
 
 

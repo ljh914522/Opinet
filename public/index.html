@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <!-- Main: floating tools + map search layout -->
+    <!-- Floating tools: favorites + via points -->
     <div class="floating-top-right" aria-label="우측 상단 도구창">
       <section class="floating-window favorite-window">
         <div class="favorite-head"><strong>즐겨찾기 주소</strong></div>
@@ -29,6 +31,7 @@
       </section>
     </div>
 
+    <!-- Content: search form, map, and result lists -->
     <div class="container">
       <h1>출발지/도착지 기반 최저가 주유소</h1>
       <div class="card">
@@ -62,6 +65,7 @@
       </div>
     </div>
 
+    <!-- Modal: nationwide address search picker -->
     <div id="addrModal" class="addr-modal" hidden>
       <div class="addr-modal-backdrop" id="addrModalBackdrop"></div>
       <div class="addr-modal-panel" role="dialog" aria-modal="true" aria-labelledby="addrModalTitle">
@@ -84,3 +88,5 @@
     <script type="module" src="/app.js"></script>
   </body>
 </html>
+
+

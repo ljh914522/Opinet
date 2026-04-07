@@ -1,4 +1,9 @@
-﻿const map = L.map("map").setView([36.3, 127.8], 7);
+﻿/**
+ * File: public/app.js
+ * Purpose: Project core logic with inline documentation.
+ */
+
+const map = L.map("map").setView([36.3, 127.8], 7);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 18,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -43,10 +48,16 @@ const modalState = {
   favoriteId: null,
 };
 
+/**
+ * emptyFavorites: internal helper.
+ */
 function emptyFavorites() {
   return Object.fromEntries(FAVORITE_DEFS.map((f) => [f.id, null]));
 }
 
+/**
+ * loadFavorites: internal helper.
+ */
 function loadFavorites() {
   const base = emptyFavorites();
   try {
@@ -69,6 +80,9 @@ function loadFavorites() {
   }
 }
 
+/**
+ * saveFavorites: internal helper.
+ */
 function saveFavorites() {
   localStorage.setItem(FAVORITE_STORAGE_KEY, JSON.stringify(favorites));
 }
@@ -88,6 +102,9 @@ let routeListExpanded = false;
 const ROUTE_REQUEST_TIMEOUT_MS = 130000;
 const ROUTE_META_TIMEOUT_TEXT = "조회 중... (최대 120초)";
 
+/**
+ * clearLayers: internal helper.
+ */
 function clearLayers() {
   if (routeLayer) map.removeLayer(routeLayer);
   if (startMarker) map.removeLayer(startMarker);
@@ -102,22 +119,34 @@ function clearLayers() {
   viaMarkers.clear();
 }
 
+/**
+ * formatDistance: internal helper.
+ */
 function formatDistance(m) {
   return `${(m / 1000).toFixed(1)}km`;
 }
 
+/**
+ * formatDuration: internal helper.
+ */
 function formatDuration(s) {
   const h = Math.floor(s / 3600);
   const min = Math.round((s % 3600) / 60);
   return `${h}시간 ${min}분`;
 }
 
+/**
+ * viaPointKey: internal helper.
+ */
 function viaPointKey(point) {
   const lat = Number(point.lat).toFixed(6);
   const lon = Number(point.lon).toFixed(6);
   return `${lat},${lon}`;
 }
 
+/**
+ * removeViaPointByKey: internal async helper.
+ */
 async function removeViaPointByKey(key) {
   const idx = selectedViaPoints.findIndex((v) => viaPointKey(v) === key);
   if (idx >= 0) {
@@ -127,6 +156,9 @@ async function removeViaPointByKey(key) {
   }
 }
 
+/**
+ * renderViaList: internal helper.
+ */
 function renderViaList() {
   viaListEl.innerHTML = "";
 
@@ -151,6 +183,9 @@ function renderViaList() {
   });
 }
 
+/**
+ * addViaPoint: internal async helper.
+ */
 async function addViaPoint(station) {
   const point = {
     name: station.name,
@@ -170,6 +205,9 @@ async function addViaPoint(station) {
   await search();
 }
 
+/**
+ * renderNationwideRef: internal helper.
+ */
 function renderNationwideRef(ref) {
   if (!ref) {
     nationwideRefEl.innerHTML = `<div class="ref-title">전국 최저가(휘발유) 참조</div><div class="ref-empty">조회 불가</div>`;
@@ -182,11 +220,17 @@ function renderNationwideRef(ref) {
   `;
 }
 
+/**
+ * focusStationMarker: internal helper.
+ */
 function focusStationMarker(marker, lat, lon) {
   map.flyTo([lat, lon], 12, { duration: 0.8 });
   if (marker) marker.openPopup();
 }
 
+/**
+ * renderRouteList: internal helper.
+ */
 function renderRouteList(stations) {
   listEl.innerHTML = "";
   if (!stations.length) {
@@ -244,6 +288,9 @@ function renderRouteList(stations) {
   }
 }
 
+/**
+ * renderNearbyList: internal helper.
+ */
 function renderNearbyList(el, stations, markerMap, originLabel) {
   el.innerHTML = "";
   if (!stations || !stations.length) {
@@ -280,6 +327,9 @@ function renderNearbyList(el, stations, markerMap, originLabel) {
   });
 }
 
+/**
+ * renderMap: internal helper.
+ */
 function renderMap(data) {
   clearLayers();
 
@@ -348,6 +398,9 @@ function renderMap(data) {
   map.fitBounds(routeLayer.getBounds(), { padding: [20, 20] });
 }
 
+/**
+ * debounce: internal helper.
+ */
 function debounce(fn, ms) {
   let timer = null;
   return (...args) => {
@@ -356,10 +409,16 @@ function debounce(fn, ms) {
   };
 }
 
+/**
+ * favoriteLabelById: internal helper.
+ */
 function favoriteLabelById(id) {
   return FAVORITE_DEFS.find((f) => f.id === id)?.label || "즐겨찾기";
 }
 
+/**
+ * openAddressModalForField: internal helper.
+ */
 function openAddressModalForField(target) {
   modalState.type = "field";
   modalState.target = target;
@@ -371,6 +430,9 @@ function openAddressModalForField(target) {
   setTimeout(() => addrQuery.focus(), 0);
 }
 
+/**
+ * openAddressModalForFavorite: internal helper.
+ */
 function openAddressModalForFavorite(favoriteId) {
   modalState.type = "favorite";
   modalState.favoriteId = favoriteId;
@@ -382,10 +444,16 @@ function openAddressModalForFavorite(favoriteId) {
   setTimeout(() => addrQuery.focus(), 0);
 }
 
+/**
+ * closeAddressModal: internal helper.
+ */
 function closeAddressModal() {
   addrModal.hidden = true;
 }
 
+/**
+ * applyFavoriteTo: internal helper.
+ */
 function applyFavoriteTo(target, favoriteId) {
   const item = favorites[favoriteId];
   if (!item) {
@@ -404,6 +472,9 @@ function applyFavoriteTo(target, favoriteId) {
   errorEl.textContent = `${favoriteLabelById(favoriteId)} 주소를 ${target === "from" ? "출발지" : "도착지"}로 적용했습니다.`;
 }
 
+/**
+ * renderFavorites: internal helper.
+ */
 function renderFavorites() {
   favoriteGridEl.innerHTML = "";
 
@@ -440,6 +511,9 @@ function renderFavorites() {
   });
 }
 
+/**
+ * lookupAddress: internal async helper.
+ */
 async function lookupAddress(q) {
   const params = new URLSearchParams({ q });
   const res = await fetch(`/api/address-search?${params.toString()}`);
@@ -448,6 +522,9 @@ async function lookupAddress(q) {
   return Array.isArray(data.items) ? data.items : [];
 }
 
+/**
+ * renderModalResults: internal helper.
+ */
 function renderModalResults(items) {
   if (!items.length) {
     addrResults.innerHTML = '<div class="addr-empty">검색 결과가 없습니다.</div>';
@@ -490,6 +567,9 @@ const debouncedModalLookup = debounce(async () => {
   renderModalResults(items);
 }, 250);
 
+/**
+ * search: internal async helper.
+ */
 async function search() {
   const from = fromInput.value.trim();
   const to = toInput.value.trim();
@@ -576,6 +656,8 @@ searchBtn.addEventListener("click", search);
 
 renderFavorites();
 renderViaList();
+
+
 
 
 

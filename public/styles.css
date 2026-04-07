@@ -1,4 +1,5 @@
-﻿:root {
+﻿/* Base Theme */
+:root {
   --bg: #f4f1ea;
   --panel: #fffefc;
   --ink: #1d1f23;
@@ -19,6 +20,7 @@ body {
     var(--bg);
 }
 
+/* Main Content Container */
 .container {
   max-width: 1100px;
   margin: 24px auto;
@@ -107,6 +109,7 @@ button:hover { background: var(--accent-strong); }
   font-size: 13px;
 }
 
+/* Route Map Canvas */
 #map {
   margin-top: 14px;
   height: 420px;
@@ -176,6 +179,7 @@ button:hover { background: var(--accent-strong); }
   color: #6a4d3a;
 }
 
+/* Address Search Modal */
 .addr-modal {
   position: fixed;
   inset: 0;
@@ -268,6 +272,7 @@ button:hover { background: var(--accent-strong); }
   }
 }
 
+/* Via Point Components */
 .via-section {
   margin-top: 12px;
   padding: 10px 12px;
@@ -334,6 +339,7 @@ button:hover { background: var(--accent-strong); }
   justify-content: flex-end;
 }
 
+/* Favorite Address Components */
 .favorite-section {
   margin-top: 12px;
   padding: 10px 12px;
@@ -420,6 +426,7 @@ button:hover { background: var(--accent-strong); }
 
 
 
+/* Floating Right Tool Windows */
 .floating-top-right {
   position: fixed;
   top: 14px;
@@ -498,4 +505,6 @@ button:hover { background: var(--accent-strong); }
     height: 500px;
   }
 }
+
+
 

@@ -1,6 +1,14 @@
-﻿import fs from "node:fs/promises";
+﻿/**
+ * File: src/lib/env.mjs
+ * Purpose: Project core logic with inline documentation.
+ */
+
+import fs from "node:fs/promises";
 import path from "node:path";
 
+/**
+ * loadDotEnv: exported async routine.
+ */
 export async function loadDotEnv(envPath = ".env") {
   const absPath = path.resolve(envPath);
   let raw = "";
@@ -30,4 +38,6 @@ export async function loadDotEnv(envPath = ".env") {
     process.env[key] = value;
   }
 }
+
+
 

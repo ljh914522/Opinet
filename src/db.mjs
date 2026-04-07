@@ -1,4 +1,9 @@
-﻿import fs from "node:fs/promises";
+﻿/**
+ * File: src/db.mjs
+ * Purpose: Project core logic with inline documentation.
+ */
+
+import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -10,6 +15,9 @@ const __dirname = path.dirname(__filename);
 let pool = null;
 let enabled = false;
 
+/**
+ * resolveConnectionString: internal helper.
+ */
 function resolveConnectionString() {
   const pgDsn = (process.env.PG_DSN || "").trim();
   if (pgDsn) return pgDsn;
@@ -20,6 +28,9 @@ function resolveConnectionString() {
   return "";
 }
 
+/**
+ * hasDbConfig: internal helper.
+ */
 function hasDbConfig() {
   const conn = resolveConnectionString();
   if (conn) return true;
@@ -30,6 +41,9 @@ function hasDbConfig() {
   return Boolean(host && db && user);
 }
 
+/**
+ * initDb: exported async routine.
+ */
 export async function initDb() {
   if (!hasDbConfig()) {
     enabled = false;
@@ -58,6 +72,9 @@ export async function initDb() {
   return { enabled };
 }
 
+/**
+ * normalizeStations: internal helper.
+ */
 function normalizeStations(scope, rows) {
   return (rows || []).map((s, idx) => ({
     scope,
@@ -77,6 +94,9 @@ function normalizeStations(scope, rows) {
   }));
 }
 
+/**
+ * saveSearchResult: exported async routine.
+ */
 export async function saveSearchResult({ fromInput, toInput, payload }) {
   if (!enabled || !pool || !payload) return;
 
@@ -147,6 +167,11 @@ export async function saveSearchResult({ fromInput, toInput, payload }) {
   }
 }
 
+/**
+ * dbStatus: exported routine.
+ */
 export function dbStatus() {
   return { enabled };
 }
+
+

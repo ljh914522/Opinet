@@ -1,4 +1,4 @@
-﻿CREATE TABLE IF NOT EXISTS route_searches (
+﻿-- Schema: search history + station snapshot storage for route queries`r`n`r`n-- One row per route search request`r`nCREATE TABLE IF NOT EXISTS route_searches (
   id BIGSERIAL PRIMARY KEY,
   from_text TEXT NOT NULL,
   to_text TEXT NOT NULL,
@@ -14,7 +14,7 @@
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS route_search_stations (
+-- Child rows: station list captured for each search`r`nCREATE TABLE IF NOT EXISTS route_search_stations (
   id BIGSERIAL PRIMARY KEY,
   search_id BIGINT NOT NULL REFERENCES route_searches(id) ON DELETE CASCADE,
   scope TEXT NOT NULL,
@@ -31,8 +31,9 @@ CREATE TABLE IF NOT EXISTS route_search_stations (
   CHECK (scope IN ('route', 'from20km', 'to20km'))
 );
 
-CREATE INDEX IF NOT EXISTS idx_route_searches_created_at
+-- Fast recent-search ordering`r`nCREATE INDEX IF NOT EXISTS idx_route_searches_created_at
   ON route_searches(created_at DESC);
 
-CREATE INDEX IF NOT EXISTS idx_route_search_stations_search_id
+-- Fast lookup of stations by parent search_id`r`nCREATE INDEX IF NOT EXISTS idx_route_search_stations_search_id
   ON route_search_stations(search_id);
+

@@ -1,4 +1,9 @@
-﻿import http from "node:http";
+﻿/**
+ * File: src/server.mjs
+ * Purpose: Project core logic with inline documentation.
+ */
+
+import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,10 +31,16 @@ const MIME_TYPES = {
 };
 const ROUTE_TIMEOUT_MS = Math.max(30000, Number(process.env.ROUTE_TIMEOUT_MS || 120000));
 
+/**
+ * sendJson: internal helper.
+ */
 function sendJson(res, status, payload) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(payload));
 }
+/**
+ * serveStatic: internal async helper.
+ */
 async function serveStatic(req, res) {
   const url = new URL(req.url, "http://localhost");
   const reqPath = url.pathname === "/" ? "/index.html" : url.pathname;
@@ -51,6 +62,9 @@ async function serveStatic(req, res) {
   }
 }
 
+/**
+ * withTimeout: internal helper.
+ */
 function withTimeout(promise, ms) {
   return Promise.race([
     promise,
@@ -60,6 +74,9 @@ function withTimeout(promise, ms) {
   ]);
 }
 
+/**
+ * splitKeys: internal helper.
+ */
 function splitKeys(raw) {
   return String(raw || "")
     .split(/[;,\n\s]+/)
@@ -67,6 +84,9 @@ function splitKeys(raw) {
     .filter(Boolean);
 }
 
+/**
+ * resolveOpinetKeys: internal helper.
+ */
 function resolveOpinetKeys() {
   const primaryKeys = splitKeys(process.env.OPINET_API_KEY || "");
   const listKeys = splitKeys(process.env.OPINET_API_KEYS || "");
@@ -81,6 +101,9 @@ function resolveOpinetKeys() {
   return [...new Set([...primaryKeys, ...listKeys, ...numbered, ...portalNumbered])];
 }
 
+/**
+ * parseOptionalCoord: internal helper.
+ */
 function parseOptionalCoord(url, prefix) {
   const latRaw = url.searchParams.get(`${prefix}Lat`);
   const lonRaw = url.searchParams.get(`${prefix}Lon`);
@@ -92,6 +115,9 @@ function parseOptionalCoord(url, prefix) {
   return { lat, lon };
 }
 
+/**
+ * parseViaPoints: internal helper.
+ */
 function parseViaPoints(url) {
   const names = url.searchParams.getAll("viaName");
   const lats = url.searchParams.getAll("viaLat");
@@ -113,6 +139,9 @@ function parseViaPoints(url) {
   return points;
 }
 
+/**
+ * handleAddressSearch: internal async helper.
+ */
 async function handleAddressSearch(req, res) {
   const url = new URL(req.url, "http://localhost");
   const q = (url.searchParams.get("q") || "").trim();
@@ -128,6 +157,9 @@ async function handleAddressSearch(req, res) {
     sendJson(res, 500, { error: err.message || "주소 검색 실패" });
   }
 }
+/**
+ * handleRouteFuel: internal async helper.
+ */
 async function handleRouteFuel(req, res) {
   const started = Date.now();
   const url = new URL(req.url, "http://localhost");
@@ -240,6 +272,9 @@ async function handleRouteFuel(req, res) {
   }
 }
 
+/**
+ * main: internal async helper.
+ */
 async function main() {
   await loadDotEnv(path.resolve(rootDir, ".env"));
 
@@ -291,6 +326,8 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+
+
 
 
 
